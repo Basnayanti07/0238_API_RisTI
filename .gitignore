@@ -1,0 +1,16 @@
+# Konfigurasi rahasia (password database dan JWT secret)
+config/config.php
+
+# Dependensi Composer (bisa dipasang ulang dengan composer install)
+/vendor/
+
+# PDF yang diunggah pengguna; foldernya tetap ikut lewat .gitkeep
+uploads/karya/*
+!uploads/karya/.gitkeep
+
+# File sistem dan editor
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
+*.log
