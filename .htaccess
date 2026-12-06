@@ -1,0 +1,14 @@
+# RisTI API - semua request diarahkan ke public/index.php
+Options -Indexes
+RewriteEngine On
+
+# Teruskan header Authorization ke PHP (dibutuhkan untuk Bearer token JWT).
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Folder internal tidak boleh dibuka langsung dari browser.
+RewriteRule ^(config|controllers|database|helpers|middleware|routes|uploads|vendor|postman)(/|$) - [F,L]
+
+# Selain file yang benar-benar ada, semua masuk ke front controller.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ public/index.php [QSA,L]
