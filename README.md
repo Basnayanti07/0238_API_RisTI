@@ -42,6 +42,7 @@ Proyek Akhir Pemrograman Aplikasi Mobile (PAM) 2026, Universitas Muhammadiyah Yo
 4. Salin `config/config.example.php` menjadi `config/config.php`, lalu isi `jwt.secret`.
 5. Di folder project, jalankan `composer install`.
 6. Uji di browser: `http://localhost/0238_API_RisTI/universitas`
+7. Untuk uji lengkap, import `postman/RisTI.postman_collection.json` ke Postman.
 
 ## 4. Endpoint
 
@@ -57,4 +58,8 @@ Berikut linimasa pengembangan backend RisTI berdasarkan riwayat git commit:
 
 ### 📅 Minggu 1 (4 – 10 Desember 2026)
 
-- **Inisialisasi Repo** (hash menyusul): README, `.gitignore`, dan struktur folder project.
+- **Inisialisasi Repo** (`2f2f420`): README, `.gitignore`, dan struktur folder project.
+- **Database** (`d4c20a5`, `cbf5f44`): skema 9 tabel sesuai Kamus Data, data universitas hasil impor PDDikti, dan akun admin.
+- **Kerangka REST API** (`fd1134b`, `ffc0765`, `a090352`, `34e12f2`, `990cd50`, `8c4d714`): konfigurasi, koneksi PDO dengan prepared statement, format respons JSON seragam, router dengan parameter `{id}`, front controller, dan `.htaccess` yang melindungi folder internal.
+- **Endpoint Universitas** (`f18a70e`): `GET /universitas?q=` untuk pilihan universitas saat registrasi dan filter Beranda (REQ-01, REQ-13).
+- **Dependensi & Pengujian** (`94c0ee7`, `082a6bf`): library `firebase/php-jwt` untuk autentikasi dan koleksi Postman.
