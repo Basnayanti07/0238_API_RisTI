@@ -1,0 +1,74 @@
+{
+  "info": {
+    "_postman_id": "85baad66-5745-48ed-83f2-fb023dd112f1",
+    "name": "RisTI API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58255083",
+    "_collection_link": "https://go.postman.co/collection/58255083-85baad66-5745-48ed-83f2-fb023dd112f1?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Daftar universitas",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/universitas",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "universitas"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Cari universitas",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/universitas?q=malang",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "universitas"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "malang"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Method salah (405)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/universitas",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "universitas"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": ""
+    }
+  ]
+}
