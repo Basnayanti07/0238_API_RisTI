@@ -9,4 +9,9 @@
  */
 declare(strict_types=1);
 
-// Endpoint ditambahkan di langkah berikutnya.
+require_once BASE_PATH . '/controllers/UniversitasController.php';
+
+// ---------------------------------------------------------------------
+// Publik (tanpa token)
+// ---------------------------------------------------------------------
+$router->get('/universitas', fn () => UniversitasController::index());
