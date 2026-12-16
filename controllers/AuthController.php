@@ -197,6 +197,28 @@ final class AuthController
         ], 'Token diperbarui');
     }
 
+        /**
+     * POST /auth/logout
+     * Header: Authorization: Bearer <access token>
+     * Body JSON: refresh_token
+     *
+     * Menghapus refresh token milik pengguna yang sedang login dari database (REQ-10).
+     * Aplikasi kemudian menghapus token dan data sesi di perangkat (REQ-10, REQ-11).
+     */
+    public static function logout(): void
+    {
+        $pengguna = Auth::pengguna();
+        $refreshToken = Request::str(Request::json(), 'refresh_token');
+
+        $kolomPemilik = $pengguna['role'] === 'reviewer' ? 'reviewer_id' : 'user_id';
+        $stmt = Database::get()->prepare(
+            "DELETE FROM refresh_tokens WHERE token_hash = ? AND $kolomPemilik = ?"
+        );
+        $stmt->execute([Jwt::hashRefreshToken($refreshToken), $pengguna['id']]);
+
+        Response::ok(null, 'Berhasil keluar');
+    }
+
     /**
      * Data pengguna yang dikirim ke aplikasi dan disimpan di DataStore (REQ-07):
      * id, nama, nim, email, role, dan universitas. Password hash tidak pernah dikirim.

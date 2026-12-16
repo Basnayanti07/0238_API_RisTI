@@ -19,3 +19,8 @@ $router->post('/auth/register', fn () => AuthController::register());
 $router->post('/auth/login', fn () => AuthController::login()); 
 $router->post('/auth/refresh', fn () => AuthController::refresh());
 $router->get('/universitas', fn () => UniversitasController::index());
+
+// ---------------------------------------------------------------------
+// Semua peran (wajib access token)
+// ---------------------------------------------------------------------
+$router->post('/auth/logout', fn () => AuthController::logout());
