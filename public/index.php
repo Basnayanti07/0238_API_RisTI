@@ -18,6 +18,7 @@ require BASE_PATH . '/helpers/Response.php';
 require BASE_PATH . '/helpers/Request.php'; 
 require BASE_PATH . '/helpers/Jwt.php';
 require BASE_PATH . '/helpers/Router.php';
+require BASE_PATH . '/middleware/Auth.php'; 
 
 // Error apa pun tetap dibalas sebagai JSON, supaya aplikasi tidak menerima halaman HTML.
 set_exception_handler(function (Throwable $e): void {
