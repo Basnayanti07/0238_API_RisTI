@@ -17,4 +17,5 @@ require_once BASE_PATH . '/controllers/UniversitasController.php';
 // ---------------------------------------------------------------------
 $router->post('/auth/register', fn () => AuthController::register()); 
 $router->post('/auth/login', fn () => AuthController::login()); 
+$router->post('/auth/refresh', fn () => AuthController::refresh());
 $router->get('/universitas', fn () => UniversitasController::index());

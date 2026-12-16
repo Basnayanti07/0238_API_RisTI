@@ -153,6 +153,50 @@ final class AuthController
         ], 'Login berhasil');
     }
 
+        /**
+     * POST /auth/refresh
+     * Body JSON: refresh_token
+     *
+     * Menerbitkan access token baru tanpa login ulang (REQ-08). Refresh token tidak
+     * diganti baru (klarifikasi SRS v0.6). Jika refresh token tidak dikenal atau sudah
+     * kedaluwarsa, server membalas 401 dan aplikasi menghapus sesi lalu membuka
+     * halaman login (REQ-09).
+     */
+    public static function refresh(): void
+    {
+        $refreshToken = Request::str(Request::json(), 'refresh_token');
+        if ($refreshToken === '') {
+            Response::error(401, 'Sesi berakhir, silakan masuk kembali', ['code' => 'refresh_invalid']);
+        }
+
+        $db = Database::get();
+        $stmt = $db->prepare(
+            'SELECT rt.id, rt.user_id, rt.reviewer_id, rt.expires_at < NOW() AS kedaluwarsa, u.role
+               FROM refresh_tokens rt LEFT JOIN users u ON u.id = rt.user_id
+              WHERE rt.token_hash = ?'
+        );
+        $stmt->execute([Jwt::hashRefreshToken($refreshToken)]);
+        $row = $stmt->fetch();
+
+        if ($row === false) {
+            Response::error(401, 'Sesi berakhir, silakan masuk kembali', ['code' => 'refresh_invalid']);
+        }
+        if ((int) $row['kedaluwarsa'] === 1) {
+            $db->prepare('DELETE FROM refresh_tokens WHERE id = ?')->execute([$row['id']]);
+            Response::error(401, 'Sesi berakhir, silakan masuk kembali', ['code' => 'refresh_invalid']);
+        }
+
+        [$id, $role] = $row['reviewer_id'] !== null
+            ? [(int) $row['reviewer_id'], 'reviewer']
+            : [(int) $row['user_id'], $row['role']];
+
+        Response::ok([
+            'access_token' => Jwt::buatAccessToken($id, $role),
+            'token_type'   => 'Bearer',
+            'expires_in'   => Jwt::masaAccessToken(),
+        ], 'Token diperbarui');
+    }
+
     /**
      * Data pengguna yang dikirim ke aplikasi dan disimpan di DataStore (REQ-07):
      * id, nama, nim, email, role, dan universitas. Password hash tidak pernah dikirim.
