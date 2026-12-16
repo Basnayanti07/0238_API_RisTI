@@ -1,0 +1,115 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Autentikasi: registrasi, login, refresh token, dan logout (SRS 3.1–3.4).
+ */
+final class AuthController
+{
+    /**
+     * POST /auth/register
+     * Body JSON: nama, nim, universitas_id, email, password
+     *
+     * Mendaftarkan akun mahasiswa (REQ-01..03, BR-01, BR-07).
+     * Akun reviewer dibuat admin dan akun admin dibuat langsung di database,
+     * sehingga peran hasil registrasi selalu mahasiswa.
+     */
+    public static function register(): void
+    {
+        $body = Request::json();
+        $nama          = Request::str($body, 'nama');
+        $nim           = Request::str($body, 'nim');
+        $universitasId = Request::str($body, 'universitas_id');
+        $email         = strtolower(Request::str($body, 'email'));
+        $password      = (string) ($body['password'] ?? '');
+
+        // REQ-02: tolak data kosong, NIM bukan angka, email salah format, password < 8 karakter.
+        if ($nama === '' || $nim === '' || $universitasId === '' || $email === '' || $password === '') {
+            Response::error(422, 'Semua data wajib diisi');
+        }
+        if (!ctype_digit($nim)) {
+            Response::error(422, 'NIM harus berupa angka');
+        }
+        if (strlen($nim) > 11) {
+            Response::error(422, 'NIM maksimal 11 digit');
+        }
+        if (mb_strlen($nama) > 100) {
+            Response::error(422, 'Nama maksimal 100 karakter');
+        }
+        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false || strlen($email) > 100) {
+            Response::error(422, 'Format email tidak valid');
+        }
+        if (strlen($password) < 8) {
+            Response::error(422, 'Password minimal 8 karakter');
+        }
+        if (!ctype_digit($universitasId)) {
+            Response::error(422, 'Universitas tidak valid');
+        }
+
+        $db = Database::get();
+
+        $stmt = $db->prepare('SELECT id FROM universitas WHERE id = ?');
+        $stmt->execute([(int) $universitasId]);
+        if ($stmt->fetch() === false) {
+            Response::error(422, 'Universitas tidak ditemukan');
+        }
+
+        // BR-07: email tidak boleh sama dengan akun mahasiswa, admin, maupun reviewer.
+        $stmt = $db->prepare(
+            'SELECT 1 FROM users WHERE email = ? UNION SELECT 1 FROM reviewer WHERE email = ?'
+        );
+        $stmt->execute([$email, $email]);
+        if ($stmt->fetch() !== false) {
+            Response::error(409, 'Email sudah terdaftar');
+        }
+
+        // BR-07: NIM mahasiswa tidak boleh sama.
+        $stmt = $db->prepare('SELECT 1 FROM users WHERE nim = ?');
+        $stmt->execute([$nim]);
+        if ($stmt->fetch() !== false) {
+            Response::error(409, 'NIM sudah terdaftar');
+        }
+
+        // SRS 5.3: password disimpan dalam bentuk hash (bcrypt).
+        $stmt = $db->prepare(
+            "INSERT INTO users (universitas_id, nama, nim, email, password_hash, role)
+             VALUES (?, ?, ?, ?, ?, 'mahasiswa')"
+        );
+        $stmt->execute([(int) $universitasId, $nama, $nim, $email, password_hash($password, PASSWORD_DEFAULT)]);
+
+        // REQ-03: tampilkan pesan berhasil; aplikasi lalu membuka halaman login.
+        Response::created(
+            self::dataPengguna((int) $db->lastInsertId(), 'mahasiswa'),
+            'Registrasi berhasil, silakan masuk'
+        );
+    }
+
+    /**
+     * Data pengguna yang dikirim ke aplikasi dan disimpan di DataStore (REQ-07):
+     * id, nama, nim, email, role, dan universitas. Password hash tidak pernah dikirim.
+     */
+    private static function dataPengguna(int $id, string $role): array
+    {
+        $sql = $role === 'reviewer'
+            ? 'SELECT r.id, r.nama, NULL AS nim, r.email, u.id AS universitas_id, u.nama AS universitas
+                 FROM reviewer r JOIN universitas u ON u.id = r.universitas_id
+                WHERE r.id = ?'
+            : 'SELECT us.id, us.nama, us.nim, us.email, u.id AS universitas_id, u.nama AS universitas
+                 FROM users us LEFT JOIN universitas u ON u.id = us.universitas_id
+                WHERE us.id = ?';
+
+        $stmt = Database::get()->prepare($sql);
+        $stmt->execute([$id]);
+        $row = $stmt->fetch();
+
+        return [
+            'id'             => (int) $row['id'],
+            'nama'           => $row['nama'],
+            'nim'            => $row['nim'],
+            'email'          => $row['email'],
+            'role'           => $role,
+            'universitas_id' => $row['universitas_id'] !== null ? (int) $row['universitas_id'] : null,
+            'universitas'    => $row['universitas'],
+        ];
+    }
+}

@@ -9,9 +9,11 @@
  */
 declare(strict_types=1);
 
+require_once BASE_PATH . '/controllers/AuthController.php';
 require_once BASE_PATH . '/controllers/UniversitasController.php';
 
 // ---------------------------------------------------------------------
 // Publik (tanpa token)
 // ---------------------------------------------------------------------
+$router->post('/auth/register', fn () => AuthController::register()); 
 $router->get('/universitas', fn () => UniversitasController::index());
