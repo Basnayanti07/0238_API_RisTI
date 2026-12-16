@@ -12,9 +12,11 @@ declare(strict_types=1);
 
 define('BASE_PATH', dirname(__DIR__));
 
+require BASE_PATH . '/vendor/autoload.php';
 require BASE_PATH . '/config/Database.php';
 require BASE_PATH . '/helpers/Response.php';
 require BASE_PATH . '/helpers/Request.php'; 
+require BASE_PATH . '/helpers/Jwt.php';
 require BASE_PATH . '/helpers/Router.php';
 
 // Error apa pun tetap dibalas sebagai JSON, supaya aplikasi tidak menerima halaman HTML.
