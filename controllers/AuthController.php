@@ -84,6 +84,75 @@ final class AuthController
         );
     }
 
+        /**
+     * POST /auth/login
+     * Body JSON: email, password
+     *
+     * Satu tombol Masuk untuk tiga peran (REQ-05..07): akun dicari di tabel users
+     * (mahasiswa dan admin), lalu di tabel reviewer. Peran ditentukan dari data akun.
+     * Mengembalikan access token (15 menit), refresh token (7 hari), dan data pengguna.
+     */
+    public static function login(): void
+    {
+        $body = Request::json();
+        $email    = strtolower(Request::str($body, 'email'));
+        $password = (string) ($body['password'] ?? '');
+
+        if ($email === '' || $password === '') {
+            Response::error(422, 'Email dan password wajib diisi');
+        }
+        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            Response::error(422, 'Format email tidak valid');
+        }
+
+        $db = Database::get();
+        $akun = null;
+
+        // 1) Tabel users: mahasiswa dan admin.
+        $stmt = $db->prepare('SELECT id, password_hash, role FROM users WHERE email = ?');
+        $stmt->execute([$email]);
+        $row = $stmt->fetch();
+        if ($row !== false && password_verify($password, $row['password_hash'])) {
+            $akun = ['id' => (int) $row['id'], 'role' => $row['role']];
+        }
+
+        // 2) Tabel reviewer.
+        if ($akun === null && $row === false) {
+            $stmt = $db->prepare('SELECT id, password_hash FROM reviewer WHERE email = ?');
+            $stmt->execute([$email]);
+            $row = $stmt->fetch();
+            if ($row !== false && password_verify($password, $row['password_hash'])) {
+                $akun = ['id' => (int) $row['id'], 'role' => 'reviewer'];
+            }
+        }
+
+        // REQ-06: pesan sama untuk email tidak terdaftar dan password salah,
+        // agar tidak membocorkan email mana yang terdaftar.
+        if ($akun === null) {
+            Response::error(401, 'Email atau password salah', ['code' => 'login_gagal']);
+        }
+
+        // Refresh token kedaluwarsa dibersihkan setiap ada login.
+        $db->exec('DELETE FROM refresh_tokens WHERE expires_at < NOW()');
+
+        $refreshToken = Jwt::buatRefreshToken();
+        $kolomPemilik = $akun['role'] === 'reviewer' ? 'reviewer_id' : 'user_id';
+        $stmt = $db->prepare(
+            "INSERT INTO refresh_tokens ($kolomPemilik, token_hash, expires_at)
+             VALUES (?, ?, DATE_ADD(NOW(), INTERVAL ? SECOND))"
+        );
+        $stmt->execute([$akun['id'], Jwt::hashRefreshToken($refreshToken), Jwt::masaRefreshToken()]);
+
+        // REQ-07: aplikasi menyimpan token dan data pengguna, lalu membuka halaman sesuai peran.
+        Response::ok([
+            'access_token'  => Jwt::buatAccessToken($akun['id'], $akun['role']),
+            'refresh_token' => $refreshToken,
+            'token_type'    => 'Bearer',
+            'expires_in'    => Jwt::masaAccessToken(),
+            'user'          => self::dataPengguna($akun['id'], $akun['role']),
+        ], 'Login berhasil');
+    }
+
     /**
      * Data pengguna yang dikirim ke aplikasi dan disimpan di DataStore (REQ-07):
      * id, nama, nim, email, role, dan universitas. Password hash tidak pernah dikirim.

@@ -16,4 +16,5 @@ require_once BASE_PATH . '/controllers/UniversitasController.php';
 // Publik (tanpa token)
 // ---------------------------------------------------------------------
 $router->post('/auth/register', fn () => AuthController::register()); 
+$router->post('/auth/login', fn () => AuthController::login()); 
 $router->get('/universitas', fn () => UniversitasController::index());
