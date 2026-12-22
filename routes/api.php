@@ -35,3 +35,4 @@ $router->get('/karya', fn () => KaryaController::index());
 $router->get('/karya/{id}', fn (int $id) => KaryaController::show($id));
 $router->get('/karya/{id}/berkas', fn (int $id) => KaryaController::berkas($id));
 $router->get('/karya/saya', fn () => KaryaController::saya());
+$router->post('/karya', fn () => KaryaController::store());
