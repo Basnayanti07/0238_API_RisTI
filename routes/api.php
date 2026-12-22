@@ -33,3 +33,4 @@ $router->get('/jenis-karya', fn () => JenisKaryaController::index());
 $router->get('/karya-pilihan', fn () => KaryaPilihanController::index());
 $router->get('/karya', fn () => KaryaController::index());
 $router->get('/karya/{id}', fn (int $id) => KaryaController::show($id));
+$router->get('/karya/{id}/berkas', fn (int $id) => KaryaController::berkas($id));

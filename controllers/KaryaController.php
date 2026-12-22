@@ -78,6 +78,36 @@ final class KaryaController
         Response::ok(self::rapikan($stmt->fetch()));
     }
 
+    /**
+     * GET /karya/{id}/berkas
+     * Mengirim file PDF untuk diunduh ke penyimpanan lokal (REQ-19)
+     * atau dibaca reviewer yang ditugaskan.
+     */
+    public static function berkas(int $id): void
+    {
+        $pengguna = Auth::pengguna();
+        $karya = self::cariKarya($id);
+
+        if ($karya === null || !self::bolehMelihat($karya, $pengguna)) {
+            Response::error(404, 'Karya tidak ditemukan');
+        }
+
+        $path = self::folderUnggah() . '/' . $karya['berkas'];
+        if (!is_file($path)) {
+            Response::error(404, 'File PDF tidak ditemukan di server');
+        }
+
+        // Nama file dari judul, tanpa nama penulis, supaya PDF tetap anonim.
+        $nama = trim((string) preg_replace('/[^A-Za-z0-9]+/', '-', $karya['judul']), '-');
+        $nama = substr($nama !== '' ? $nama : 'karya-' . $id, 0, 80) . '.pdf';
+
+        header('Content-Type: application/pdf');
+        header('Content-Disposition: attachment; filename="' . $nama . '"');
+        header('Content-Length: ' . filesize($path));
+        readfile($path);
+        exit;
+    }
+
     // -----------------------------------------------------------------
     // Pembantu
     // -----------------------------------------------------------------
@@ -113,5 +143,10 @@ final class KaryaController
             }
         }
         return $row;
+    }
+
+    private static function folderUnggah(): string
+    {
+        return rtrim((string) Database::config()['upload']['dir'], '/\\');
     }
 }
