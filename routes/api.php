@@ -14,6 +14,7 @@ require_once BASE_PATH . '/controllers/UniversitasController.php';
 require_once BASE_PATH . '/controllers/KategoriController.php';
 require_once BASE_PATH . '/controllers/JenisKaryaController.php';
 require_once BASE_PATH . '/controllers/KaryaPilihanController.php';
+require_once BASE_PATH . '/controllers/KaryaController.php';
 
 // ---------------------------------------------------------------------
 // Publik (tanpa token)
@@ -30,3 +31,5 @@ $router->post('/auth/logout', fn () => AuthController::logout());
 $router->get('/kategori', fn () => KategoriController::index());
 $router->get('/jenis-karya', fn () => JenisKaryaController::index());
 $router->get('/karya-pilihan', fn () => KaryaPilihanController::index());
+$router->get('/karya', fn () => KaryaController::index());
+$router->get('/karya/{id}', fn (int $id) => KaryaController::show($id));
