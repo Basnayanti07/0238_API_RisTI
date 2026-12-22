@@ -185,6 +185,49 @@ final class KaryaController
         Response::created(['id' => (int) $db->lastInsertId()], 'Karya berhasil diunggah dan menunggu review');
     }
 
+    /**
+     * POST /karya/{id} (multipart/form-data)
+     * Mengubah karya sendiri; file PDF baru bersifat opsional.
+     * Status kembali Menunggu, alasan penolakan dihapus, reviewer tetap sama (REQ-27, BR-11).
+     */
+    public static function update(int $id): void
+    {
+        $pengguna = Auth::pengguna('mahasiswa');
+        $karya = self::karyaMilik($id, $pengguna['id']);
+        $data = self::validasiForm(false);
+
+        $fileBaru = self::adaFile() ? self::simpanPdf() : null;
+        try {
+            $stmt = Database::get()->prepare(
+                "UPDATE karya
+                    SET kategori_id = :kategori, jenis_id = :jenis, judul = :judul, abstrak = :abstrak,
+                        tahun = :tahun, berkas = :berkas, status = 'Menunggu', alasan_penolakan = NULL
+                  WHERE id = :id"
+            );
+            $stmt->execute([
+                'kategori' => $data['kategori_id'],
+                'jenis'    => $data['jenis_id'],
+                'judul'    => $data['judul'],
+                'abstrak'  => $data['abstrak'],
+                'tahun'    => $data['tahun'],
+                'berkas'   => $fileBaru ?? $karya['berkas'],
+                'id'       => $id,
+            ]);
+        } catch (Throwable $e) {
+            if ($fileBaru !== null) {
+                @unlink(self::folderUnggah() . '/' . $fileBaru);
+            }
+            throw $e;
+        }
+
+        // File lama baru dihapus setelah data berhasil diubah.
+        if ($fileBaru !== null) {
+            @unlink(self::folderUnggah() . '/' . $karya['berkas']);
+        }
+
+        Response::ok(['id' => $id], 'Karya berhasil diubah dan menunggu review ulang');
+    }
+
     // -----------------------------------------------------------------
     // Pembantu
     // -----------------------------------------------------------------
@@ -359,5 +402,18 @@ final class KaryaController
             'K' => $angka * 1024,
             default => $angka,
         };
+    }
+
+    /** Karya yang akan diubah atau dihapus harus ada dan milik mahasiswa ini (BR-11). */
+    private static function karyaMilik(int $id, int $userId): array
+    {
+        $karya = self::cariKarya($id);
+        if ($karya === null) {
+            Response::error(404, 'Karya tidak ditemukan');
+        }
+        if ((int) $karya['user_id'] !== $userId) {
+            Response::error(403, 'Anda hanya dapat mengelola karya milik sendiri');
+        }
+        return $karya;
     }
 }
