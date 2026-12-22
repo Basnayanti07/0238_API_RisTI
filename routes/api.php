@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 require_once BASE_PATH . '/controllers/AuthController.php';
 require_once BASE_PATH . '/controllers/UniversitasController.php';
+require_once BASE_PATH . '/controllers/KategoriController.php';
+require_once BASE_PATH . '/controllers/JenisKaryaController.php';
 
 // ---------------------------------------------------------------------
 // Publik (tanpa token)
@@ -24,3 +26,5 @@ $router->get('/universitas', fn () => UniversitasController::index());
 // Semua peran (wajib access token)
 // ---------------------------------------------------------------------
 $router->post('/auth/logout', fn () => AuthController::logout());
+$router->get('/kategori', fn () => KategoriController::index());
+$router->get('/jenis-karya', fn () => JenisKaryaController::index());
