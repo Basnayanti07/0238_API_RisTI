@@ -108,6 +108,38 @@ final class KaryaController
         exit;
     }
 
+    /**
+     * GET /karya/saya?q=
+     * Karya milik mahasiswa beserta status dan alasan penolakan,
+     * tanpa identitas reviewer (REQ-22, REQ-29).
+     */
+    public static function saya(): void
+    {
+        $pengguna = Auth::pengguna('mahasiswa');
+
+        $sql = 'SELECT k.id, k.judul, k.abstrak, k.tahun, k.status, k.alasan_penolakan,
+                       k.kategori_id, kt.nama AS kategori, k.jenis_id, j.nama AS jenis,
+                       k.created_at, k.updated_at
+                  FROM karya k
+                  JOIN kategori kt ON kt.id = k.kategori_id
+                  JOIN jenis_karya j ON j.id = k.jenis_id
+                 WHERE k.user_id = :user';
+        $params = ['user' => $pengguna['id']];
+
+        $q = trim((string) ($_GET['q'] ?? ''));
+        if ($q !== '') {
+            $sql .= ' AND k.judul LIKE :q';
+            $params['q'] = '%' . addcslashes($q, '%_\\') . '%';
+        }
+
+        $sql .= ' ORDER BY k.created_at DESC, k.id DESC';
+
+        $stmt = Database::get()->prepare($sql);
+        $stmt->execute($params);
+
+        Response::ok(array_map([self::class, 'rapikan'], $stmt->fetchAll()));
+    }
+
     // -----------------------------------------------------------------
     // Pembantu
     // -----------------------------------------------------------------
