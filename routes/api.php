@@ -37,3 +37,4 @@ $router->get('/karya/{id}/berkas', fn (int $id) => KaryaController::berkas($id))
 $router->get('/karya/saya', fn () => KaryaController::saya());
 $router->post('/karya', fn () => KaryaController::store());
 $router->post('/karya/{id}', fn (int $id) => KaryaController::update($id));
+$router->delete('/karya/{id}', fn (int $id) => KaryaController::destroy($id));

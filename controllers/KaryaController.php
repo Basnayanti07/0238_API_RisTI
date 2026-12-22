@@ -228,6 +228,24 @@ final class KaryaController
         Response::ok(['id' => $id], 'Karya berhasil diubah dan menunggu review ulang');
     }
 
+    /**
+     * DELETE /karya/{id}
+     * Menghapus karya sendiri beserta file PDF; koleksi dan karya pilihan terkait
+     * ikut terhapus lewat ON DELETE CASCADE (REQ-28, BR-11).
+     */
+    public static function destroy(int $id): void
+    {
+        $pengguna = Auth::pengguna('mahasiswa');
+        $karya = self::karyaMilik($id, $pengguna['id']);
+
+        $stmt = Database::get()->prepare('DELETE FROM karya WHERE id = :id');
+        $stmt->execute(['id' => $id]);
+
+        @unlink(self::folderUnggah() . '/' . $karya['berkas']);
+
+        Response::ok(null, 'Karya berhasil dihapus');
+    }
+
     // -----------------------------------------------------------------
     // Pembantu
     // -----------------------------------------------------------------
