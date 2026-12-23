@@ -74,8 +74,15 @@ final class KaryaController
 
         $stmt = Database::get()->prepare('SELECT ' . self::KOLOM . ' ' . self::JOIN . ' WHERE k.id = :id');
         $stmt->execute(['id' => $id]);
+        $data = self::rapikan($stmt->fetch());
 
-        Response::ok(self::rapikan($stmt->fetch()));
+        // BR-13: selama review, identitas penulis tidak ditampilkan kepada reviewer.
+        // Setelah Disetujui, karya tampil di Beranda untuk semua peran beserta penulisnya.
+        if ($pengguna['role'] === 'reviewer' && $data['status'] !== 'Disetujui') {
+            unset($data['penulis'], $data['universitas'], $data['universitas_singkatan']);
+        }
+
+        Response::ok($data);
     }
 
     /**
