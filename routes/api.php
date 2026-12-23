@@ -42,6 +42,8 @@ $router->post('/karya/{id}', fn (int $id) => KaryaController::update($id));
 $router->delete('/karya/{id}', fn (int $id) => KaryaController::destroy($id));
 $router->get('/koleksi', fn () => KoleksiController::index());
 $router->post('/koleksi', fn () => KoleksiController::store());
+$router->put('/koleksi/{id}', fn (int $id) => KoleksiController::update($id));
+$router->delete('/koleksi/{id}', fn (int $id) => KoleksiController::destroy($id));
 
 // ---------------------------------------------------------------------
 // Reviewer

@@ -82,4 +82,54 @@ final class KoleksiController
 
         Response::created(['id' => (int) $db->lastInsertId()], 'Karya disimpan ke koleksi');
     }
+
+    /**
+     * PUT /koleksi/{id}   Body JSON: {"catatan": "..."}
+     * REQ-32: ubah catatan pribadi lewat bottom sheet; catatan boleh dikosongkan.
+     */
+    public static function update(int $id): void
+    {
+        $pengguna = Auth::pengguna('mahasiswa');
+        self::koleksiMilik($id, $pengguna['id']);
+
+        $catatan = Request::str(Request::json(), 'catatan');
+        if (mb_strlen($catatan) > 1000) {
+            Response::error(422, 'Catatan maksimal 1000 karakter');
+        }
+
+        $stmt = Database::get()->prepare('UPDATE koleksi SET catatan = :catatan WHERE id = :id');
+        $stmt->execute(['catatan' => $catatan, 'id' => $id]);
+
+        Response::ok(['id' => $id, 'catatan' => $catatan], 'Catatan disimpan');
+    }
+
+    /**
+     * DELETE /koleksi/{id}
+     * REQ-30 (Hapus dari koleksi di Detail) dan REQ-32 (hapus setelah konfirmasi di Koleksi).
+     */
+    public static function destroy(int $id): void
+    {
+        $pengguna = Auth::pengguna('mahasiswa');
+        self::koleksiMilik($id, $pengguna['id']);
+
+        $stmt = Database::get()->prepare('DELETE FROM koleksi WHERE id = :id');
+        $stmt->execute(['id' => $id]);
+
+        Response::ok(null, 'Karya dihapus dari koleksi');
+    }
+
+    /** Koleksi harus ada dan milik mahasiswa ini (BR-11). */
+    private static function koleksiMilik(int $id, int $userId): void
+    {
+        $stmt = Database::get()->prepare('SELECT user_id FROM koleksi WHERE id = :id');
+        $stmt->execute(['id' => $id]);
+        $pemilik = $stmt->fetchColumn();
+
+        if ($pemilik === false) {
+            Response::error(404, 'Koleksi tidak ditemukan');
+        }
+        if ((int) $pemilik !== $userId) {
+            Response::error(403, 'Anda hanya dapat mengelola koleksi milik sendiri');
+        }
+    }
 }
