@@ -44,3 +44,4 @@ $router->delete('/karya/{id}', fn (int $id) => KaryaController::destroy($id));
 // Reviewer
 // ---------------------------------------------------------------------
 $router->get('/review/karya', fn () => ReviewController::index());
+$router->patch('/review/karya/{id}/status', fn (int $id) => ReviewController::ubahStatus($id));

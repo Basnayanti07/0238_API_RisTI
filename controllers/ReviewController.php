@@ -78,4 +78,52 @@ final class ReviewController
 
         Response::ok(['jumlah' => $jumlah, 'karya' => $karya]);
     }
+
+    /**
+     * PATCH /review/karya/{id}/status
+     * Body JSON: {"status": "Disetujui"} atau {"status": "Ditolak", "alasan": "..."}
+     *
+     * REQ-39: Setujui mengubah status menjadi Disetujui dan menghapus alasan lama.
+     * REQ-40: Tolak wajib disertai alasan minimal 10 karakter.
+     * REQ-41: karya yang tidak ditugaskan kepada reviewer ini ditolak (403).
+     */
+    public static function ubahStatus(int $id): void
+    {
+        $pengguna = Auth::pengguna('reviewer');
+        $data = Request::json();
+
+        $status = Request::str($data, 'status');
+        $alasan = Request::str($data, 'alasan');
+
+        if (!in_array($status, ['Disetujui', 'Ditolak'], true)) {
+            Response::error(422, 'Status harus Disetujui atau Ditolak');
+        }
+        if ($status === 'Ditolak' && mb_strlen($alasan) < self::MIN_ALASAN) {
+            Response::error(422, 'Alasan penolakan minimal ' . self::MIN_ALASAN . ' karakter');
+        }
+
+        $db = Database::get();
+        $stmt = $db->prepare('SELECT id, reviewer_id FROM karya WHERE id = :id');
+        $stmt->execute(['id' => $id]);
+        $karya = $stmt->fetch();
+
+        if ($karya === false) {
+            Response::error(404, 'Karya tidak ditemukan');
+        }
+        if ((int) $karya['reviewer_id'] !== $pengguna['id']) {
+            Response::error(403, 'Karya ini tidak ditugaskan kepada Anda');
+        }
+
+        $stmt = $db->prepare('UPDATE karya SET status = :status, alasan_penolakan = :alasan WHERE id = :id');
+        $stmt->execute([
+            'status' => $status,
+            'alasan' => $status === 'Ditolak' ? $alasan : null,
+            'id'     => $id,
+        ]);
+
+        Response::ok(
+            ['id' => $id, 'status' => $status],
+            $status === 'Disetujui' ? 'Karya disetujui' : 'Karya ditolak dan alasan dikirim ke penulis'
+        );
+    }
 }
