@@ -82,6 +82,15 @@ final class KaryaController
             unset($data['penulis'], $data['universitas'], $data['universitas_singkatan']);
         }
 
+        // REQ-30: label tombol koleksi di Detail mengikuti status koleksi mahasiswa.
+        // koleksi_id berisi id koleksi jika karya ini sudah disimpan, null jika belum.
+        if ($pengguna['role'] === 'mahasiswa') {
+            $stmt = Database::get()->prepare('SELECT id FROM koleksi WHERE user_id = :user AND karya_id = :karya');
+            $stmt->execute(['user' => $pengguna['id'], 'karya' => $id]);
+            $koleksiId = $stmt->fetchColumn();
+            $data['koleksi_id'] = $koleksiId === false ? null : (int) $koleksiId;
+        }
+
         Response::ok($data);
     }
 
