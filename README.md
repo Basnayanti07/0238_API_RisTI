@@ -55,9 +55,22 @@ Daftar endpoint diperbarui setiap sprint.
 | POST | `/auth/refresh` | Access token baru dari refresh token | Publik |
 | POST | `/auth/logout` | Menghapus refresh token di database | Semua peran |
 | GET | `/universitas` | Daftar universitas, mendukung pencarian `?q=` | Publik |
+| GET | `/kategori` | Daftar kategori karya | Semua peran |
+| GET | `/jenis-karya` | Daftar jenis karya | Semua peran |
+| GET | `/karya-pilihan` | Banner karya pilihan (selain admin hanya karya Disetujui) | Semua peran |
+| GET | `/karya?q=&universitas=&jenis=&kategori=` | Cari judul atau penulis dan saring karya Disetujui | Semua peran |
+| GET | `/karya/{id}` | Detail karya tanpa identitas reviewer; tanpa identitas penulis bagi reviewer selama review | Semua peran |
+| GET | `/karya/{id}/berkas` | Unduh file PDF karya | Semua peran |
+| GET | `/karya/saya?q=` | Karya milik sendiri beserta status dan alasan penolakan | Mahasiswa |
+| POST | `/karya` | Unggah karya (multipart, PDF maks. 10 MB); reviewer dipilih otomatis | Mahasiswa |
+| POST | `/karya/{id}` | Ubah karya (multipart, PDF opsional); status kembali Menunggu | Mahasiswa |
+| DELETE | `/karya/{id}` | Hapus karya beserta file PDF, koleksi, dan karya pilihan terkait | Mahasiswa |
+| GET | `/review/karya?status=&q=` | Karya yang ditugaskan per status beserta jumlahnya, tanpa identitas penulis | Reviewer |
+| PATCH | `/review/karya/{id}/status` | Setujui, atau tolak dengan alasan minimal 10 karakter | Reviewer |
 
 Endpoint terproteksi memakai header `Authorization: Bearer <access_token>`.
 Token kedaluwarsa dibalas `401` dengan `"code": "token_expired"`; peran yang tidak berhak dibalas `403`.
+Unggah dan ubah karya memakai `multipart/form-data` dengan method POST, karena PHP tidak membaca file pada request PUT.
 
 ## 5. Progress Mingguan (Weekly Progress)
 
@@ -78,4 +91,17 @@ Berikut linimasa pengembangan backend RisTI berdasarkan riwayat git commit:
 - **Registrasi** (`dd7c0d8`): akun mahasiswa dengan validasi data kosong, NIM, email, password minimal 8 karakter, serta email dan NIM unik (REQ-01..03, BR-07).
 - **Login tiga peran** (`e4ed16d`): satu tombol Masuk, akun dicari di tabel users lalu reviewer (REQ-05..07).
 - **Refresh dan Logout** (`a552a0c`, `202410a`): access token baru tanpa login ulang dan penghapusan refresh token saat keluar (REQ-08..10).
-- **Dokumentasi**: koleksi Postman folder Auth dengan variabel token otomatis.
+- **Dokumentasi** (`171ffcf`): koleksi Postman folder Auth dengan variabel token otomatis.
+
+### 📅 Minggu 3 (18 – 24 Desember 2026)
+
+- **Data referensi** (`1ae9616`): `GET /kategori` dan `GET /jenis-karya` untuk pilihan form unggah dan filter Beranda.
+- **Karya pilihan** (`3cd4c10`): `GET /karya-pilihan` untuk banner Beranda; selain admin hanya menampilkan karya Disetujui (REQ-12, REQ-15).
+- **Menelusuri karya** (`b61f899`, `870beea`): daftar karya Disetujui, pencarian judul atau penulis, filter universitas, jenis, dan kategori, detail tanpa identitas reviewer, serta unduh PDF (REQ-13..17, REQ-19).
+- **Karya Saya** (`ccc4753`, `8c012a1`, `1e84025`, `1799dc9`):
+  - daftar dan pencarian karya sendiri beserta status dan alasan penolakan (REQ-22, REQ-29);
+  - unggah multipart: PDF diperiksa dari isinya (maks. 10 MB), disimpan dengan nama acak, dan reviewer dipilih otomatis dari universitas yang sama (keahlian sesuai kategori, lalu karya Menunggu paling sedikit, lalu id terkecil) (REQ-23..26);
+  - ubah: file PDF opsional, status kembali Menunggu, alasan penolakan dihapus, reviewer tetap sama (REQ-27);
+  - hapus beserta file PDF; koleksi dan karya pilihan ikut terhapus (REQ-28).
+- **Review double blind** (`d253ecb`, `e741e48`, `057e5b1`): detail karya tanpa identitas penulis bagi reviewer selama review (BR-13), daftar karya yang ditugaskan per status beserta jumlahnya (REQ-37), serta setujui dan tolak dengan alasan minimal 10 karakter; karya milik reviewer lain ditolak (REQ-39..41).
+- **Dokumentasi**: tabel endpoint diperbarui dan koleksi Postman folder Karya dan Review.
