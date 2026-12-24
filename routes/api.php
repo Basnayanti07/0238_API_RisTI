@@ -72,3 +72,6 @@ $router->delete('/kategori/{id}', fn (int $id) => KategoriController::destroy($i
 $router->post('/jenis-karya', fn () => JenisKaryaController::store());
 $router->put('/jenis-karya/{id}', fn (int $id) => JenisKaryaController::update($id));
 $router->delete('/jenis-karya/{id}', fn (int $id) => JenisKaryaController::destroy($id));
+$router->post('/karya-pilihan', fn () => KaryaPilihanController::store());
+$router->put('/karya-pilihan/{id}', fn (int $id) => KaryaPilihanController::update($id));
+$router->delete('/karya-pilihan/{id}', fn (int $id) => KaryaPilihanController::destroy($id));
