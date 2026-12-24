@@ -17,6 +17,7 @@ require_once BASE_PATH . '/controllers/KaryaPilihanController.php';
 require_once BASE_PATH . '/controllers/KaryaController.php';
 require_once BASE_PATH . '/controllers/ReviewController.php';
 require_once BASE_PATH . '/controllers/KoleksiController.php';
+require_once BASE_PATH . '/controllers/DashboardController.php';
 
 // ---------------------------------------------------------------------
 // Publik (tanpa token)
@@ -50,3 +51,9 @@ $router->delete('/koleksi/{id}', fn (int $id) => KoleksiController::destroy($id)
 // ---------------------------------------------------------------------
 $router->get('/review/karya', fn () => ReviewController::index());
 $router->patch('/review/karya/{id}/status', fn (int $id) => ReviewController::ubahStatus($id));
+
+
+// ---------------------------------------------------------------------
+// Admin
+// ---------------------------------------------------------------------
+$router->get('/admin/stats', fn () => DashboardController::stats());
