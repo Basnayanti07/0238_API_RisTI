@@ -18,6 +18,7 @@ require_once BASE_PATH . '/controllers/KaryaController.php';
 require_once BASE_PATH . '/controllers/ReviewController.php';
 require_once BASE_PATH . '/controllers/KoleksiController.php';
 require_once BASE_PATH . '/controllers/DashboardController.php';
+require_once BASE_PATH . '/controllers/ReviewerController.php';
 
 // ---------------------------------------------------------------------
 // Publik (tanpa token)
@@ -61,3 +62,7 @@ $router->get('/admin/universitas', fn () => UniversitasController::adminIndex())
 $router->post('/admin/universitas', fn () => UniversitasController::store());
 $router->put('/admin/universitas/{id}', fn (int $id) => UniversitasController::update($id));
 $router->delete('/admin/universitas/{id}', fn (int $id) => UniversitasController::destroy($id));
+$router->get('/admin/reviewer', fn () => ReviewerController::index());
+$router->post('/admin/reviewer', fn () => ReviewerController::store());
+$router->put('/admin/reviewer/{id}', fn (int $id) => ReviewerController::update($id));
+$router->delete('/admin/reviewer/{id}', fn (int $id) => ReviewerController::destroy($id));
