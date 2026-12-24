@@ -57,3 +57,7 @@ $router->patch('/review/karya/{id}/status', fn (int $id) => ReviewController::ub
 // Admin
 // ---------------------------------------------------------------------
 $router->get('/admin/stats', fn () => DashboardController::stats());
+$router->get('/admin/universitas', fn () => UniversitasController::adminIndex());
+$router->post('/admin/universitas', fn () => UniversitasController::store());
+$router->put('/admin/universitas/{id}', fn (int $id) => UniversitasController::update($id));
+$router->delete('/admin/universitas/{id}', fn (int $id) => UniversitasController::destroy($id));
