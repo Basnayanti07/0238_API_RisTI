@@ -66,3 +66,6 @@ $router->get('/admin/reviewer', fn () => ReviewerController::index());
 $router->post('/admin/reviewer', fn () => ReviewerController::store());
 $router->put('/admin/reviewer/{id}', fn (int $id) => ReviewerController::update($id));
 $router->delete('/admin/reviewer/{id}', fn (int $id) => ReviewerController::destroy($id));
+$router->post('/kategori', fn () => KategoriController::store());
+$router->put('/kategori/{id}', fn (int $id) => KategoriController::update($id));
+$router->delete('/kategori/{id}', fn (int $id) => KategoriController::destroy($id));
